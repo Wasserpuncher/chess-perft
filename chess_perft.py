@@ -113,15 +113,24 @@ class Board:
             raise ValueError("FEN needs at least 4 fields: %r" % fen)
         placement, active, castling, ep = parts[0], parts[1], parts[2], parts[3]
 
+        if active not in ("w", "b"):
+            raise ValueError("invalid active color in FEN")
+        if placement.count("/") != 7:
+            raise ValueError("FEN must contain eight ranks")
+
         rank = 7
         file = 0
         for ch in placement:
             if ch == "/":
+                if file != 8:
+                    raise ValueError("FEN rank must contain eight squares")
                 rank -= 1
                 file = 0
-            elif ch.isdigit():
+            elif ch in "12345678":
                 file += int(ch)
             else:
+                if file >= 8 or ch not in PIECE_FROM_CHAR:
+                    raise ValueError("invalid square in FEN")
                 piece = PIECE_FROM_CHAR[ch]
                 s = rank * 16 + file
                 b.board[s] = piece
@@ -131,6 +140,8 @@ class Board:
                     b.king_sq[color] = s
                 file += 1
 
+        if file != 8:
+            raise ValueError("FEN rank must contain eight squares")
         b.side = WHITE if active == "w" else BLACK
 
         rights = 0

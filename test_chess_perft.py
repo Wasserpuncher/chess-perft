@@ -93,6 +93,15 @@ class PerftStandardTest(unittest.TestCase):
 
 
 class FenAndMoveTest(unittest.TestCase):
+    def test_rejects_bad_active_color_and_rank_sizes(self):
+        fen = POSITIONS["startpos"][0]
+        for invalid in (fen.replace(" w ", " x "), fen.replace("/8/", "/7/", 1),
+                        fen.replace("/8/", "/8p/", 1), fen.replace("/8/", "/", 1),
+                        fen.replace("/8/", "/9/", 1), fen.replace("/8/", "/8/8/", 1),
+                        fen.replace("RNBQKBNR", "RNBQKBN")):
+            with self.subTest(fen=invalid), self.assertRaises(ValueError):
+                Board.from_fen(invalid)
+
     def test_fen_roundtrip_counts(self):
         # A castling / en-passant rich position: depth-1 legal move count.
         b = Board.from_fen(POSITIONS["kiwipete"][0])
